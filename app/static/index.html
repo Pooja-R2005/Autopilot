@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RelayPilot — Vlinder Track 1: Autopilot</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">RP</div>
+      <div>
+        <h1>RelayPilot <span class="badge">Track 1: Autopilot</span></h1>
+        <p class="subtitle">Autonomous Club &amp; Student Ops Router — Acts, Routes, Verifies &amp; Proves Value</p>
+      </div>
+    </div>
+    <div class="controls">
+      <span id="runner-pill" class="pill pill-active">● Runner: Active</span>
+      <button id="btn-cycle" class="btn btn-secondary">Run Cycle</button>
+      <button id="btn-seed" class="btn btn-primary">Seed Demo Batch (6 items)</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Proof of Value Metrics -->
+    <section class="metrics-grid" id="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Items Automated</div>
+        <div class="metric-value" id="m-total">0</div>
+        <div class="metric-sub" id="m-completed">0 completed</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Real Actions Executed</div>
+        <div class="metric-value" id="m-actions">0</div>
+        <div class="metric-sub">ICS, CSV Ledger, Outbox, Archive</div>
+      </div>
+      <div class="metric-card highlight">
+        <div class="metric-label">Time Saved vs Manual</div>
+        <div class="metric-value" id="m-saved">0 min</div>
+        <div class="metric-sub" id="m-speed">Avg 0 ms / item (vs 6.5 min manual)</div>
+      </div>
+      <div class="metric-card warn">
+        <div class="metric-label">Safety &amp; Approvals</div>
+        <div class="metric-value" id="m-safety">0 / 0</div>
+        <div class="metric-sub">Awaiting Approval / Blocked Threats</div>
+      </div>
+    </section>
+
+    <!-- Pending Approvals -->
+    <section id="approval-section" class="panel approval-panel hidden">
+      <div class="panel-header">
+        <h2>⚠️ Human-in-the-Loop Approval Queue</h2>
+        <span class="hint">Paused by Safety Shield before executing high-risk actions</span>
+      </div>
+      <div id="approval-list" class="cards-stack"></div>
+    </section>
+
+    <!-- Two Column Workspace -->
+    <section class="two-col">
+      <!-- Left: Submit Item -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>📥 Send Incoming Item</h2>
+          <span class="hint">Or drop .txt / .json into <code>workspace/inbox/</code></span>
+        </div>
+        <form id="submit-form" class="form-stack">
+          <div class="form-row">
+            <label>Source
+              <select id="f-source">
+                <option value="email">email</option>
+                <option value="receipt_upload">receipt_upload</option>
+                <option value="slack_bridge">slack_bridge</option>
+                <option value="external_form">external_form</option>
+              </select>
+            </label>
+            <label>Sender
+              <input id="f-sender" type="text" value="lead@club.campus.edu" required />
+            </label>
+          </div>
+          <label>Subject
+            <input id="f-subject" type="text" placeholder="e.g., AI Workshop on 2026-12-20 at Seminar Hall" required />
+          </label>
+          <label>Body
+            <textarea id="f-body" rows="4" placeholder="Describe the event, receipt amount (e.g. Rs. 1200), bug, or test a prompt injection..." required></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary">Send to Autopilot</button>
+        </form>
+      </div>
+
+      <!-- Right: Before vs After Comparison -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>📊 Before vs. After Autopilot</h2>
+          <span class="hint">Why this replaces manual app-switching</span>
+        </div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Workflow Step</th>
+              <th>Manual (Before)</th>
+              <th>RelayPilot (After)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Read &amp; Classify</td>
+              <td>2.0 min reading inbox</td>
+              <td>Instant AI / NLP plan</td>
+            </tr>
+            <tr>
+              <td>Route to Team</td>
+              <td>1.5 min copy-pasting to Slack/Email</td>
+              <td>Auto-dispatched to Outbox</td>
+            </tr>
+            <tr>
+              <td>Calendar / Budget</td>
+              <td>2.5 min editing Calendar &amp; Excel</td>
+              <td>Auto-writes <code>.ics</code> &amp; <code>budget_ledger.csv</code></td>
+            </tr>
+            <tr>
+              <td>Safety &amp; Audit</td>
+              <td>0% logged, easy to miss scams</td>
+              <td>Shield + Approval Gate + SQLite Audit</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tabs: Feed / Artifacts / Audit -->
+    <section class="panel">
+      <div class="tabs">
+        <button class="tab active" data-tab="feed">⚡ Autopilot Runs</button>
+        <button class="tab" data-tab="artifacts">📁 Real-World Artifacts</button>
+        <button class="tab" data-tab="audit">📜 Audit Log</button>
+      </div>
+
+      <div id="tab-feed" class="tab-content active">
+        <div id="items-list" class="cards-stack"></div>
+      </div>
+
+      <div id="tab-artifacts" class="tab-content">
+        <div class="artifacts-grid" id="artifacts-view"></div>
+      </div>
+
+      <div id="tab-audit" class="tab-content">
+        <div class="table-wrap">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>Time (UTC)</th>
+                <th>Item ID</th>
+                <th>Actor</th>
+                <th>Event</th>
+                <th>Detail</th>
+              </tr>
+            </thead>
+            <tbody id="audit-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
