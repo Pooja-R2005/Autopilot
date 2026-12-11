@@ -1,4 +1,4 @@
-# RelayPilot — Vlinder AI Agent Hackathon (Track 1: Autopilot)
+# RelayPilot 
 
 **RelayPilot** is an end-to-end **Autonomous Club & Student Operations Autopilot**. Instead of just replying in a chat box, it continuously watches incoming messages, receipts, event requests, and dropped files, plans the right actions, enforces safety guardrails, executes real-world side effects, and proves time saved.
 
